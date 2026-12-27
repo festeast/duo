@@ -15,6 +15,7 @@ export {
   Gift,
   Heart,
   HeartHandshake,
+  House,
   Lightbulb,
   Link2,
   Lock,

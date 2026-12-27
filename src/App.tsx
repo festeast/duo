@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, CalendarDays, HeartHandshake, ShoppingBag, User } from './components/Icon'
+import { BookOpen, CalendarDays, HeartHandshake, House, ShoppingBag, User } from './components/Icon'
 import { Header } from './components/Header'
 import { InviteBanner } from './components/InviteBanner'
 import { t } from './i18n/kk'
@@ -9,6 +9,7 @@ import { useStore } from './lib/store'
 import { configured } from './lib/supabase'
 import { Auth } from './screens/Auth'
 import { DialogPlay } from './screens/DialogPlay'
+import { Family } from './screens/Family'
 import { Profile } from './screens/Profile'
 import { Result, type LessonResult } from './screens/Result'
 import { Session } from './screens/Session'
@@ -24,7 +25,7 @@ import { Shop } from './screens/Shop'
 import { TopicTest } from './screens/TopicTest'
 import { Together, type DialogStart } from './screens/Together'
 
-type Tab = 'learn' | 'read' | 'together' | 'shop' | 'me'
+type Tab = 'learn' | 'read' | 'together' | 'family' | 'shop' | 'me'
 type Screen =
   | { name: 'main'; tab: Tab }
   | { name: 'setup'; first?: boolean }
@@ -39,6 +40,7 @@ const TABS: [Tab, typeof CalendarDays, string][] = [
   ['learn', CalendarDays, t.tabLearn],
   ['read', BookOpen, t.tabRead],
   ['together', HeartHandshake, t.tabTogether],
+  ['family', House, t.tabFamily],
   ['shop', ShoppingBag, t.tabShop],
   ['me', User, t.tabProfile],
 ]
@@ -120,6 +122,7 @@ export default function App() {
             {screen.tab === 'learn' && <Today onStart={(plan) => go({ name: 'session', plan })} onPlacement={() => go({ name: 'placement' })} onTopicTest={(topic) => go({ name: 'topictest', topic })} />}
             {screen.tab === 'read' && <Stories onOpen={(id) => go({ name: 'story', id })} />}
             {screen.tab === 'together' && <Together onDialog={(start) => go({ name: 'dialog', start })} />}
+            {screen.tab === 'family' && <Family />}
             {screen.tab === 'shop' && <Shop />}
             {screen.tab === 'me' && <Profile onEdit={() => go({ name: 'setup' })} onPlacement={() => go({ name: 'placement' })} />}
             <nav className="tabbar">
