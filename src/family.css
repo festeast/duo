@@ -1,7 +1,4 @@
 /* Отбасы планнері */
-.fam-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
-.fam-tabs button { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 9px 4px; font-size: 14px; font-weight: 800; color: var(--muted); }
-.fam-tabs button.done { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
 .fam-top { display: flex; align-items: center; gap: 8px; padding-top: env(safe-area-inset-top); }
 .fam-top h1 { flex: 1; font-size: 28px; }
 .fam-av { width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; overflow: hidden; background: var(--card-2); display: grid; place-items: center; }
@@ -22,8 +19,6 @@
 .fam-day .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--warm); }
 .fam-day .dots i.u { background: var(--red); box-shadow: 0 0 0 1px #fff; }
 .fam-month { border: 0; background: none; color: var(--muted); font-size: 24px; padding: 4px 8px; }
-.fam-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.fam-stats button { text-align: left; padding: 10px; display: flex; flex-direction: column; gap: 2px; color: var(--text); }
 .fam-fab { position: fixed; right: max(18px, calc((100vw - 520px) / 2 + 18px)); bottom: calc(82px + env(safe-area-inset-bottom)); width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 30px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); z-index: 15; }
 .fam-pad { height: 56px; flex: none; }
 .fam-menu { display: flex; justify-content: space-between; align-items: center; width: 100%; color: var(--text); font-weight: 800; }
@@ -67,3 +62,9 @@ select.input { appearance: auto; }
 .hz .ck{fill:none;stroke:#7a3d00;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .hz .bead.done .bd{fill:#ffd45c;stroke:#b7791f}.hz .bead.done .ck{opacity:1}
 .hz .lbl{font-size:13px;font-weight:600;fill:#fff;paint-order:stroke;stroke:#5a0a1a;stroke-width:3.5px;stroke-linejoin:round}
+
+/* Жеңіл экран: бос орын көбірек, бір бетте бір негізгі нәрсе */
+.fam-prayers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.fam-prayers button { border: 0; background: var(--card); border-radius: 14px; padding: 10px 2px; font-size: 12px; font-weight: 800; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fam-prayers button.done { background: var(--accent); color: #fff; }
+.fam-dua { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); margin-top: 12px; }

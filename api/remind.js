@@ -37,14 +37,14 @@ export default async function handler(req, res) {
         .map((f) => (f.requester === uid ? f.addressee : f.addressee === uid ? f.requester : null))
         .find((id) => id && studied.has(id))
       const body = buddy
-        ? `${nameOf[buddy] ?? 'Досың'} бүгін оқып қойды. Сен де қосыл! 💞`
+        ? `${nameOf[buddy] ?? 'Досың'} бүгін оқып қойды. Сен де қосыл!`
         : count
-          ? `Бүгін ${count} сөзді қайталау керек. 5 минут жетеді! ⏱️`
-          : pick(['Бүгін бірнеше жаңа сөз үйренейік! ✨', 'Отың сөнбесін — бүгінгі сабақты өт! 🔥', 'Мысығың сені күтіп отыр 🐱'])
+          ? `Бүгін ${count} сөзді қайталау керек. 5 минут жетеді!`
+          : pick(['Бүгін бірнеше жаңа сөз үйренейік!', 'Отың сөнбесін — бүгінгі сабақты өт!', 'Мысығың сені күтіп отыр'])
       sent += await sendTo(
         db,
         subs.filter((s) => s.user_id === uid),
-        { title: `${nameOf[uid] ?? ''}, Türkçe zamanı! 🇹🇷`.trim(), body, url: '/' },
+        { title: `${nameOf[uid] ?? ''}, Türkçe zamanı!`.trim(), body, url: '/' },
       )
     }
     res.json({ users: users.length, sent })

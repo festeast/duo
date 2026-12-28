@@ -1,3 +1,4 @@
+import { Star } from '../components/Icon'
 import { useEffect } from 'react'
 import { Coin, PartyPopper } from '../components/Icon'
 import { Cat } from '../components/Cat'
@@ -37,7 +38,7 @@ export function Result({ r, onDone }: { r: LessonResult; onDone: () => void }) {
       <div className="big-stars">
         {[1, 2, 3].map((n) => (
           <span key={n} className={n <= r.stars ? 'on pop' : ''} style={{ animationDelay: `${n * 0.15}s` }}>
-            ★
+            <Star size={46} fill="currentColor" />
           </span>
         ))}
       </div>

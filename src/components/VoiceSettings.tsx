@@ -1,3 +1,4 @@
+import { Play } from './Icon'
 import { useEffect, useState } from 'react'
 import { Speech } from './Icon'
 import { t } from '../i18n/kk'
@@ -40,7 +41,7 @@ export function VoiceSettings() {
           <Speech size={22} /> {t.voiceTitle}
         </h3>
         <button className="btn small blue" onClick={() => speak(SAMPLE)}>
-          ▶ {t.voiceTest}
+          <Play size={16} /> {t.voiceTest}
         </button>
       </div>
 

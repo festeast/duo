@@ -1,3 +1,4 @@
+import { Heart } from '../components/Icon'
 import { useState } from 'react'
 import { Cat } from '../components/Cat'
 import { t } from '../i18n/kk'
@@ -35,7 +36,7 @@ export function Auth({ onSignedUp }: { onSignedUp: () => void }) {
       <div className="hero">
         <div className="duo-cats">
           <Cat look={{ fur: 'ginger', eyes: 'green', char: 'classic' }} size={120} bounce />
-          <span className="heart beat">♥</span>
+          <span className="heart beat"><Heart size={30} fill="currentColor" /></span>
           <Cat look={{ fur: 'gray', eyes: 'blue', char: 'smart' }} size={120} bounce flip />
         </div>
         <h1 className="logo">{t.appName}</h1>

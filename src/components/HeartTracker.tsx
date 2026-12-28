@@ -1,6 +1,7 @@
 // Жүрек трекері: апталық мақсаттар жүрек бөліктерінде, күнделікті зікір тамырларда
 import { useState, type KeyboardEvent } from 'react'
 import { HeartDefs, HeartLabels } from './HeartSvg'
+import { Check } from './Icon'
 import { sfx } from '../lib/sound'
 import { WD_SHORT, addD, dayLabel, fmt, parse, today, type FamilyData, type Member, type Row } from '../lib/family'
 
@@ -133,7 +134,7 @@ export function HeartTracker({ me, members, rows, fam }: { me: string; members: 
             })}
           </div>
           <button className={`btn wide${marks[zikr.k] ? ' yellow' : ''}`} onClick={() => toggleDay(today(), zikr.k)}>
-            {marks[zikr.k] ? 'Бүгін орындалды ✓' : 'Бүгін орындадым'}
+            {marks[zikr.k] ? <><Check size={20} /> Бүгін орындалды</> : 'Бүгін орындадым'}
           </button>
         </div>
       ) : (

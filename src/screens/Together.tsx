@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DialogGlyph, DialogPic } from '../components/Pictos'
-import { WifiOff, CatIcon, Check, Flame, Lock, MessageCircle, Pause, Trophy, X } from '../components/Icon'
+import { WifiOff, CatIcon, Check, Flame, Lock, MessageCircle, Pause, Play, Trophy, X } from '../components/Icon'
 import { Cat } from '../components/Cat'
 import { DEFAULT_NAMES, DIALOGS, EPISODES, LEVEL_NAMES, dialogById, isNamedRole, personalize, turnsOf, type Dialog, type Level } from '../data/dialogs'
 import { getSolo } from '../lib/dialogProgress'
@@ -363,7 +363,7 @@ function DialogSheet({
             <CatIcon size={26} />
           </span>
           <b style={{ flex: 1, textAlign: 'left' }}>{t.playSolo}</b>
-          <span className="btn small ghost">▶</span>
+          <span className="btn small ghost"><Play size={16} /></span>
         </button>
       </div>
     </div>

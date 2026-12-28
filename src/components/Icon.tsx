@@ -30,6 +30,8 @@ export {
   Shapes,
   Snowflake,
   Brain,
+  Cake,
+  Star,
   Download,
   WifiOff,
   CloudUpload,
