@@ -10,14 +10,14 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
-        name: 'Бірге — түрік тілін бірге үйрен',
+        name: 'Бірге — отбасы планнері',
         short_name: 'Бірге',
         lang: 'kk',
         start_url: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#fff8ef',
-        theme_color: '#fff8ef',
+        background_color: '#faf6ef',
+        theme_color: '#faf6ef',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

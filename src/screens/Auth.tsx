@@ -1,6 +1,4 @@
-import { Heart } from '../components/Icon'
 import { useState } from 'react'
-import { Cat } from '../components/Cat'
 import { t } from '../i18n/kk'
 import { signIn, signUp } from '../lib/api'
 import { sfx, unlockAudio } from '../lib/sound'
@@ -34,30 +32,22 @@ export function Auth({ onSignedUp }: { onSignedUp: () => void }) {
   return (
     <div className="screen auth">
       <div className="hero">
-        <div className="duo-cats">
-          <Cat look={{ fur: 'ginger', eyes: 'green', char: 'classic' }} size={120} bounce />
-          <span className="heart beat"><Heart size={30} fill="currentColor" /></span>
-          <Cat look={{ fur: 'gray', eyes: 'blue', char: 'smart' }} size={120} bounce flip />
-        </div>
-        <h1 className="logo">{t.appName}</h1>
+        <img src="/icon-192.png?v=3" width={88} height={88} alt="" style={{ borderRadius: 22 }} />
+        <h1 className="auth-name">{t.appName}</h1>
         <p className="muted">{t.tagline}</p>
       </div>
 
-      <form className="card col" onSubmit={submit}>
-        <h2>{mode === 'up' ? t.signUp : t.signIn}</h2>
+      <form className="col" onSubmit={submit}>
         {mode === 'up' && (
           <label className="field">
-            <span>{t.yourName}</span>
-            <input className="input" value={name} maxLength={20} placeholder={t.namePlaceholder} onChange={(e) => setName(e.target.value)} autoComplete="nickname" />
+            <input aria-label={t.yourName} placeholder={t.yourName} className="input" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} autoComplete="nickname" />
           </label>
         )}
         <label className="field">
-          <span>{t.email}</span>
-          <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" autoCapitalize="off" />
+            <input aria-label={t.email} placeholder={t.email} className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" autoCapitalize="off" />
         </label>
         <label className="field">
-          <span>{t.password}</span>
-          <input
+            <input aria-label={t.password} placeholder={t.password}
             className="input"
             type="password"
             value={password}

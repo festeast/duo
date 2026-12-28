@@ -1,3 +1,6 @@
 {
-  "crons": [{ "path": "/api/remind", "schedule": "0 16 * * *" }]
+  "crons": [
+    { "path": "/api/remind", "schedule": "0 16 * * *" },
+    { "path": "/api/family-remind", "schedule": "0 4 * * *" }
+  ]
 }

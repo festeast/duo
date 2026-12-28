@@ -84,7 +84,7 @@ export default function App() {
       </div>
     )
   } else if (!session) {
-    body = <Auth onSignedUp={() => setScreen({ name: 'setup', first: true })} />
+    body = <Auth onSignedUp={() => setScreen({ name: 'main', tab: 'calendar' })} />
   } else if (!profile) {
     body = (
       <div className="screen center" style={{ justifyContent: 'center' }}>
