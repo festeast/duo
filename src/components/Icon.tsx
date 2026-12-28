@@ -12,6 +12,7 @@ export {
   CircleHelp,
   Clapperboard,
   Ear,
+  Ellipsis,
   Gift,
   Heart,
   HeartHandshake,

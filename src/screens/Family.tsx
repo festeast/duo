@@ -1,4 +1,4 @@
-// Отбасы планнері: басты бет, күнтізбе, жүрек трекері, дұға, сатып алу, туған күндер
+// Отбасы планнері: күнтізбе (басты бет), жүрек трекері, дұға, «Тағы» бөлімі
 import { useState, type FormEvent } from 'react'
 import { HeartTracker } from '../components/HeartTracker'
 import { Cat } from '../components/Cat'
@@ -7,11 +7,12 @@ import { AFTER_SALAH, NAME_GROUPS, PRAYERS, TASBIH } from '../data/dua'
 import { t } from '../i18n/kk'
 import { sfx } from '../lib/sound'
 import { useStore, type Friend } from '../lib/store'
+import { todayPlan } from '../lib/srs'
 import { MONTHS, WD_SHORT, addD, dayLabel, fmt, newKey, occurs, parse, today, useFamily, type EventData, type FamilyData, type Member, type Row } from '../lib/family'
 import '../family.css'
 
-type View = 'home' | 'calendar' | 'tracker' | 'dua' | 'shop' | 'bdays'
-const VIEWS: View[] = ['home', 'calendar', 'tracker', 'dua', 'shop', 'bdays']
+export type FamilyView = 'calendar' | 'heart' | 'dua' | 'more'
+type More = 'menu' | 'shop' | 'bdays' | 'members'
 
 type Item = { row: Row; ds: string; bday: boolean; done: boolean; urgent: boolean; time: string; title: string; sub: string }
 
@@ -21,7 +22,7 @@ function itemsOn(rows: Row[], ds: string): Item[] {
     if (row.kind === 'event') {
       const e = row.data as EventData
       if (!occurs(e.date, e.repeat, ds)) continue
-      list.push({ row, ds, bday: false, done: !!e.done?.[ds], urgent: e.urgent, time: e.time, title: e.title, sub: [e.time, e.who, e.urgent ? 'Шұғыл' : '', e.note].filter(Boolean).join(' · ') })
+      list.push({ row, ds, bday: false, done: !!e.done?.[ds], urgent: e.urgent, time: e.time, title: e.title, sub: [e.who, e.urgent ? 'Шұғыл' : '', e.note].filter(Boolean).join(' · ') })
     } else if (row.kind === 'bday' && occurs(row.data.date, 'y', ds)) {
       const age = parse(ds).getFullYear() - parse(row.data.date).getFullYear()
       list.push({ row, ds, bday: true, done: false, urgent: false, time: '', title: `🎂 ${row.data.name}`, sub: age > 0 ? `${age} жасқа толады` : 'Туған күн' })
@@ -32,11 +33,11 @@ function itemsOn(rows: Row[], ds: string): Item[] {
 
 type Editing = { row?: Row; date: string }
 
-export function Family() {
+export function Family({ view, go }: { view: FamilyView; go: (tab: FamilyView | 'learn' | 'me') => void }) {
   const me = useStore((s) => s.profile)!
   const friends = useStore((s) => s.friends)
   const fam = useFamily(me.id)
-  const [view, setView] = useState<View>('home')
+  const [more, setMore] = useState<More>('menu')
   const [editing, setEditing] = useState<Editing | null>(null)
 
   const accepted = friends.filter((f) => f.status === 'accepted')
@@ -55,38 +56,51 @@ export function Family() {
   }
   const card = (i: Item, showDate = false) => (
     <div key={`${i.row.owner}${i.row.key}${i.ds}`} className={`card fam-ev${i.urgent ? ' urgent' : ''}${i.done ? ' done' : ''}`}>
-      {!i.bday && (
-        <button className="fam-check" aria-pressed={i.done} aria-label="Орындалды" onClick={() => toggle(i)}>
-          <Check size={20} />
-        </button>
-      )}
+      <time>{i.time || '—'}</time>
       <button className="fam-ev-text" disabled={i.bday} onClick={() => setEditing({ row: i.row, date: i.ds })}>
         <b>{i.title}</b>
         <span className="muted small">{[showDate ? dayLabel(i.ds) : '', i.sub].filter(Boolean).join(' · ')}</span>
       </button>
+      {!i.bday && (
+        <button className="fam-check" aria-pressed={i.done} aria-label="Орындалды" onClick={() => toggle(i)}>
+          <Check size={18} />
+        </button>
+      )}
     </div>
+  )
+  const need = rows.filter((r) => r.kind === 'shop' && !r.data.done).length
+  const back = (
+    <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setMore('menu')}>‹ {t.navMore}</button>
   )
 
   return (
     <div className="screen">
       {fam.status === 'nodb' && <div className="card offline-note">{t.fam.nodb}</div>}
       {fam.status === 'offline' && <div className="card offline-note">{t.fam.offline}</div>}
-      <div className="fam-tabs">
-        {VIEWS.map((v) => (
-          <button key={v} className={view === v ? 'on' : ''} onClick={() => { sfx.click(); setView(v) }}>
-            {t.fam[v]}
-          </button>
-        ))}
-      </div>
 
-      {view === 'home' && (
-        <Home me={me.id} rows={rows} card={card} accepted={accepted} picked={picked} fam={fam} onAdd={() => setEditing({ date: today() })} goShop={() => setView('shop')} />
+      {view === 'calendar' && (
+        <CalendarHome rows={rows} card={card} friends={linked} onAdd={(date) => setEditing({ date })} go={go} need={need} openShop={() => { setMore('shop'); go('more') }} openMembers={() => { setMore('members'); go('more') }} />
       )}
-      {view === 'calendar' && <CalendarView rows={rows} card={card} onAdd={(date) => setEditing({ date })} />}
-      {view === 'tracker' && <HeartTracker me={me.id} members={members} rows={rows} fam={fam} />}
+      {view === 'heart' && <HeartTracker me={me.id} members={members} rows={rows} fam={fam} />}
       {view === 'dua' && <Dua me={me.id} rows={rows} fam={fam} />}
-      {view === 'shop' && <ShopList me={me.id} rows={rows} fam={fam} />}
-      {view === 'bdays' && <Birthdays me={me.id} rows={rows} fam={fam} />}
+      {view === 'more' && more === 'menu' && (
+        <>
+          <h1>{t.navMore}</h1>
+          {([['shop', t.fam.shop, need ? String(need) : ''], ['bdays', t.fam.bdays, ''], ['members', t.fam.members, '']] as const).map(([id, label, badge]) => (
+            <button key={id} className="card fam-menu" onClick={() => { sfx.click(); setMore(id) }}>
+              <span>{label}</span>
+              <span className="muted">{badge} ›</span>
+            </button>
+          ))}
+          <button className="card fam-menu" onClick={() => go('me')}>
+            <span>{t.tabProfile}</span>
+            <span className="muted">›</span>
+          </button>
+        </>
+      )}
+      {view === 'more' && more === 'shop' && <>{back}<ShopList me={me.id} rows={rows} fam={fam} /></>}
+      {view === 'more' && more === 'bdays' && <>{back}<Birthdays me={me.id} rows={rows} fam={fam} /></>}
+      {view === 'more' && more === 'members' && <>{back}<Members me={me.id} accepted={accepted} picked={picked} fam={fam} /></>}
 
       {editing && <EventSheet editing={editing} me={me.id} members={members} fam={fam} onClose={() => setEditing(null)} />}
     </div>
@@ -95,7 +109,27 @@ export function Family() {
 
 type CardFn = (i: Item, showDate?: boolean) => React.ReactNode
 
-function Home({ me, rows, card, accepted, picked, fam, onAdd, goShop }: { me: string; rows: Row[]; card: CardFn; accepted: Friend[]; picked: (a: string, b: string) => boolean; fam: FamilyData; onAdd: () => void; goShop: () => void }) {
+type HomeProps = {
+  rows: Row[]
+  card: CardFn
+  friends: Friend[]
+  onAdd: (date: string) => void
+  go: (tab: FamilyView | 'learn' | 'me') => void
+  need: number
+  openShop: () => void
+  openMembers: () => void
+}
+
+function CalendarHome({ rows, card, friends, onAdd, go, need, openShop, openMembers }: HomeProps) {
+  const me = useStore((s) => s.profile)!
+  const words = useStore((s) => s.words)
+  const [sel, setSel] = useState(today())
+  const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
+  const start = addD(month, -((month.getDay() + 6) % 7))
+  const move = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1))
+  const list = itemsOn(rows, sel)
+
+  // Шұғыл және мерзімі өткен істер
   const base = parse(today())
   const late: Item[] = []
   for (const row of rows) {
@@ -105,78 +139,42 @@ function Home({ me, rows, card, accepted, picked, fam, onAdd, goShop }: { me: st
     // Қайталанатын шұғыл істер: соңғы 14 күн
     if (e.repeat && e.urgent) for (let n = 14; n > 0; n--) late.push(...itemsOn([row], fmt(addD(base, -n))).filter((i) => !i.done))
   }
-  const soon: Item[] = []
   const urgent: Item[] = []
   const bdays: Item[] = []
   const seen = new Set<string>()
   for (let n = 1; n <= 30; n++)
     for (const i of itemsOn(rows, fmt(addD(base, n)))) {
       if (i.bday) bdays.push(i)
-      else if (i.done) continue
-      else if (i.urgent && !seen.has(i.row.key)) {
+      else if (!i.done && i.urgent && !seen.has(i.row.key)) {
         seen.add(i.row.key)
         urgent.push(i)
-      } else if (!i.urgent && n <= 7) soon.push(i)
+      }
     }
-  const now = itemsOn(rows, today())
-  const need = rows.filter((r) => r.kind === 'shop' && !r.data.done).length
-  const block = (title: string, list: Item[], showDate: boolean, empty: string) => (
-    <section className="col" style={{ gap: 8 }}>
-      <h3>{title}</h3>
-      {list.length ? list.map((i) => card(i, showDate)) : <p className="muted">{empty}</p>}
-    </section>
-  )
-
-  return (
-    <>
-      <button className="btn wide" onClick={onAdd}>+ Жаңа іс-шара</button>
-      {late.length > 0 && block('Мерзімі өтіп кетті', late, true, '')}
-      {block('Бүгін', now, false, 'Бүгінге жоспар жоқ.')}
-      {bdays.length > 0 && block('Жақын туған күндер', bdays, true, '')}
-      {need > 0 && <button className="btn ghost wide" onClick={goShop}>Сатып алу тізімінде {need} зат бар ›</button>}
-      {block('Алдағы шұғыл істер', urgent, true, '30 күн ішінде шұғыл іс жоқ.')}
-      {block('Осы аптада', soon, true, 'Алдағы 7 күнде басқа жоспар жоқ.')}
-
+  const block = (title: string, items: Item[]) =>
+    items.length > 0 && (
       <section className="col" style={{ gap: 8 }}>
-        <h3>Отбасы мүшелері</h3>
-        <p className="muted small" style={{ margin: 0 }}>Планнерді тек екеуің де бір-біріңді таңдағанда ғана бірге көресіңдер.</p>
-        {accepted.length === 0 && <p className="muted">Алдымен «Достар» қойындысында достық код арқылы дос қос.</p>}
-        {accepted.map((f) => {
-          const mine = picked(me, f.profile.id)
-          const theirs = picked(f.profile.id, me)
-          return (
-            <div key={f.profile.id} className="card row">
-              <Cat look={f.profile.cat} size={44} />
-              <span className="col" style={{ gap: 2, flex: 1, minWidth: 0 }}>
-                <b className="ellipsis">{f.profile.name}</b>
-                <span className="muted small">{mine ? (theirs ? 'Отбасыда ✓' : 'Оның растауын күтіп тұр') : theirs ? 'Сені отбасына қосты' : ''}</span>
-              </span>
-              <button className={`btn small${mine ? ' ghost' : ''}`} onClick={() => void fam.pick(f.profile.id, !mine)}>
-                {mine ? 'Шығару' : 'Отбасыма қосу'}
-              </button>
-            </div>
-          )
-        })}
+        <h3>{title}</h3>
+        {items.map((i) => card(i, true))}
       </section>
-    </>
-  )
-}
+    )
 
-function CalendarView({ rows, card, onAdd }: { rows: Row[]; card: CardFn; onAdd: (date: string) => void }) {
-  const [sel, setSel] = useState(today())
-  const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
-  const start = addD(month, -((month.getDay() + 6) % 7))
-  const move = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1))
-  const list = itemsOn(rows, sel)
+  const marks: Record<string, boolean> = rows.find((r) => r.owner === me.id && r.kind === 'pray' && r.key === today())?.data ?? {}
+  const plan = todayPlan(words)
+  const wordsLeft = plan.review.length + plan.fresh.length + plan.check.length
 
   return (
     <>
-      <div className="row">
-        <button className="btn small ghost" onClick={() => move(-1)} aria-label="Алдыңғы ай">‹</button>
-        <h3 className="center" style={{ flex: 1 }}>{MONTHS[month.getMonth()]} {month.getFullYear()}</h3>
-        <button className="btn small ghost" onClick={() => move(1)} aria-label="Келесі ай">›</button>
+      <div className="fam-top">
+        <h1>{MONTHS[month.getMonth()]}{month.getFullYear() !== new Date().getFullYear() ? ` ${month.getFullYear()}` : ''}</h1>
+        <button className="fam-month" onClick={() => move(-1)} aria-label="Алдыңғы ай">‹</button>
+        <button className="fam-month" onClick={() => move(1)} aria-label="Келесі ай">›</button>
+        <button className="fam-av" onClick={() => go('me')} aria-label={me.name}><Cat look={me.cat} size={36} /></button>
+        {friends.map((f) => (
+          <button key={f.profile.id} className="fam-av" onClick={openMembers} aria-label={f.profile.name}><Cat look={f.profile.cat} size={36} /></button>
+        ))}
       </div>
-      <div className="fam-cal">
+
+      <div className="card fam-cal">
         {WD_SHORT.map((d) => <span key={d} className="muted tiny center">{d}</span>)}
         {Array.from({ length: 42 }, (_, n) => {
           const d = addD(start, n)
@@ -185,7 +183,7 @@ function CalendarView({ rows, card, onAdd }: { rows: Row[]; card: CardFn; onAdd:
           return (
             <button
               key={ds}
-              className={`fam-day${d.getMonth() !== month.getMonth() ? ' other' : ''}${ds === today() ? ' today' : ''}${ds === sel ? ' sel' : ''}`}
+              className={`fam-day${d.getMonth() !== month.getMonth() ? ' other' : ''}${ds === today() ? ' now' : ''}${ds === sel ? ' sel' : ''}`}
               aria-label={`${dayLabel(ds)}, ${items.length} іс`}
               onClick={() => setSel(ds)}
             >
@@ -195,10 +193,50 @@ function CalendarView({ rows, card, onAdd }: { rows: Row[]; card: CardFn; onAdd:
           )
         })}
       </div>
-      <h3>{dayLabel(sel)}</h3>
-      {list.length ? list.map((i) => card(i)) : <p className="muted">Бұл күнге жоспар жоқ.</p>}
-      <button className="btn wide" onClick={() => onAdd(sel)}>+ Осы күнге қосу</button>
+
+      <section className="col" style={{ gap: 8 }}>
+        <h3>{sel === today() ? `Бүгін, ${dayLabel(sel).split(',')[0]}` : dayLabel(sel)}</h3>
+        {list.length ? list.map((i) => card(i)) : <p className="muted" style={{ margin: 0 }}>Жоспар жоқ.</p>}
+      </section>
+      {block('Мерзімі өтіп кетті', late)}
+      {block('Алдағы шұғыл істер', urgent)}
+      {block('Жақын туған күндер', bdays)}
+
+      <div className="fam-stats">
+        <button className="card" onClick={() => go('dua')}><span className="muted small">Намаз дұғасы</span><b>{PRAYERS.filter(([k]) => marks[k]).length} / 5</b></button>
+        <button className="card" onClick={openShop}><span className="muted small">{t.fam.shop}</span><b>{need} зат</b></button>
+        <button className="card" onClick={() => go('learn')}><span className="muted small">Түрік тілі</span><b>{wordsLeft} сөз</b></button>
+      </div>
+      {friends.length === 0 && <button className="link-btn" onClick={openMembers}>Отбасы мүшесін қосу ›</button>}
+      <div className="fam-pad" />
+      <button className="fam-fab" onClick={() => onAdd(sel)} aria-label="Жаңа іс-шара">+</button>
     </>
+  )
+}
+
+function Members({ me, accepted, picked, fam }: { me: string; accepted: Friend[]; picked: (a: string, b: string) => boolean; fam: FamilyData }) {
+  return (
+    <section className="col" style={{ gap: 8 }}>
+      <h3>{t.fam.members}</h3>
+      <p className="muted small" style={{ margin: 0 }}>Планнерді тек екеуің де бір-біріңді таңдағанда ғана бірге көресіңдер.</p>
+      {accepted.length === 0 && <p className="muted">Алдымен «{t.appName} → {t.tabTogether}» бөлімінде достық код арқылы дос қос.</p>}
+      {accepted.map((f) => {
+        const mine = picked(me, f.profile.id)
+        const theirs = picked(f.profile.id, me)
+        return (
+          <div key={f.profile.id} className="card row">
+            <Cat look={f.profile.cat} size={44} />
+            <span className="col" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+              <b className="ellipsis">{f.profile.name}</b>
+              <span className="muted small">{mine ? (theirs ? 'Отбасыда ✓' : 'Оның растауын күтіп тұр') : theirs ? 'Сені отбасына қосты' : ''}</span>
+            </span>
+            <button className={`btn small${mine ? ' ghost' : ''}`} onClick={() => void fam.pick(f.profile.id, !mine)}>
+              {mine ? 'Шығару' : 'Отбасыма қосу'}
+            </button>
+          </div>
+        )
+      })}
+    </section>
   )
 }
 

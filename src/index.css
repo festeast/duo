@@ -1,12 +1,12 @@
 /* ДУО — жұмсақ, түрлі-түсті ойын стилі */
 :root {
-  --bg: #fff8ef;
-  --bg-2: #ffeedd;
+  --bg: #faf6ef;
+  --bg-2: #f3ecdf;
   --card: #ffffff;
-  --card-2: #f6f1ea;
-  --line: #ecdfcf;
-  --text: #2d2a32;
-  --muted: #8c8391;
+  --card-2: #f4efe6;
+  --line: #ece5d8;
+  --text: #24211d;
+  --muted: #7d766b;
   --green: #4cc26b;
   --green-dark: #34a052;
   --green-soft: #e3f7e8;
@@ -20,42 +20,34 @@
   --yellow-dark: #e3a514;
   --orange: #ff8a3d;
   --purple: #9b6bdf;
-  --radius: 18px;
-  --shadow: 0 2px 0 var(--line), 0 6px 18px rgba(80, 50, 20, 0.06);
+  --accent: #2f6f5e;
+  --accent-dark: #21524a;
+  --accent-soft: #e2efe9;
+  --warm: #d9793d;
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(80, 50, 20, 0.05);
   font-family: 'Nunito', system-ui, -apple-system, sans-serif;
   font-weight: 600;
   color-scheme: light;
 }
 
-/* Түнгі тақырып: Профильде «Авто» болса — iPhone параметріне қарай, болмаса қолмен */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #1d1b24;
-    --bg-2: #262331;
-    --card: #2b2836;
-    --card-2: #353142;
-    --line: #3d394b;
-    --text: #f4f1f8;
-    --muted: #a39cae;
-    --green-soft: #1f3b2a;
-    --red-soft: #45242b;
-    --blue-soft: #1f2f47;
-    --shadow: 0 2px 0 #15131b, 0 6px 18px rgba(0, 0, 0, 0.25);
-    color-scheme: dark;
-  }
-}
+/* Түнгі режим (20:00–06:00): жүрек стилі */
 :root[data-theme='dark'] {
-  --bg: #1d1b24;
-  --bg-2: #262331;
-  --card: #2b2836;
-  --card-2: #353142;
-  --line: #3d394b;
-  --text: #f4f1f8;
-  --muted: #a39cae;
+  --bg: #1d080d;
+  --bg-2: #260c13;
+  --card: #2b1016;
+  --card-2: #38161e;
+  --line: #48202a;
+  --text: #fbeaec;
+  --muted: #c09aa2;
+  --accent: #c4183a;
+  --accent-dark: #8c1230;
+  --accent-soft: #4a1521;
+  --warm: #f0b429;
   --green-soft: #1f3b2a;
   --red-soft: #45242b;
   --blue-soft: #1f2f47;
-  --shadow: 0 2px 0 #15131b, 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
 
@@ -102,8 +94,8 @@ h3 { font-size: 19px; }
 
 /* ---------- Батырмалар (3D) ---------- */
 .btn {
-  --c: var(--green);
-  --d: var(--green-dark);
+  --c: var(--accent);
+  --d: var(--accent-dark);
   border: 0;
   background: var(--c);
   color: #fff;
@@ -229,7 +221,8 @@ h3 { font-size: 19px; }
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tabbar button { flex: 1; border: 0; background: none; padding: 8px 0 10px; font-size: 12px; font-weight: 800; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.tabbar button.on { color: var(--blue); }
+.tabbar button.on { color: var(--accent); }
+:root[data-theme='dark'] .tabbar button.on { color: var(--warm); }
 .tabbar .ico { transition: transform 150ms; }
 .tabbar button.on .ico { transform: scale(1.15); }
 
@@ -550,7 +543,6 @@ h2.ih, h3.ih { display: flex; }
 .scene-tr { font-size: 16px; }
 .phrase-mark { background: #ffe58a; color: inherit; border-radius: 4px; padding: 0 2px; }
 :root[data-theme='dark'] .phrase-mark { background: #7a5d00; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .phrase-mark { background: #7a5d00; } }
 
 /* Офлайн */
 .offline-chip { color: var(--muted); background: var(--card-2); border-radius: 99px; padding: 3px 9px; font-size: 13px; }

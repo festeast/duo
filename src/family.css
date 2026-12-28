@@ -1,24 +1,35 @@
 /* Отбасы планнері */
-.fam-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.fam-tabs.five { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
-.fam-tabs button { border: 2px solid var(--line); background: var(--card); border-radius: 12px; padding: 9px 4px; font-size: 14px; font-weight: 800; color: var(--muted); }
-.fam-tabs button.on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
-.fam-tabs button.done { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); }
-.fam-ev { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
-.fam-ev.urgent { border-color: var(--red); }
+.fam-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.fam-tabs button { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 9px 4px; font-size: 14px; font-weight: 800; color: var(--muted); }
+.fam-tabs button.done { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.fam-top { display: flex; align-items: center; gap: 8px; padding-top: env(safe-area-inset-top); }
+.fam-top h1 { flex: 1; font-size: 28px; }
+.fam-av { width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; overflow: hidden; background: var(--card-2); display: grid; place-items: center; }
+.fam-ev { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+.fam-ev.urgent { border-left: 5px solid var(--warm); }
 .fam-ev.done b { text-decoration: line-through; color: var(--muted); }
+.fam-ev time { width: 42px; flex: none; font-weight: 800; font-size: 14px; }
 .fam-ev-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; border: 0; background: none; padding: 0; text-align: left; overflow-wrap: anywhere; }
 .fam-ev-text:disabled { color: var(--text); cursor: default; }
-.fam-check { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--line); background: var(--card-2); color: transparent; display: grid; place-items: center; }
-.fam-check[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
-.fam-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.fam-day { min-height: 50px; border: 2px solid var(--line); background: var(--card); border-radius: 12px; padding: 2px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-.fam-day.other { opacity: 0.4; }
-.fam-day.today { border-color: var(--orange); color: var(--orange); }
-.fam-day.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
-.fam-day .dots { display: flex; gap: 3px; height: 7px; }
-.fam-day .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); }
+.fam-check { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: none; color: transparent; display: grid; place-items: center; padding: 0; }
+.fam-check[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.fam-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 8px; }
+.fam-day { min-height: 42px; border: 0; box-shadow: none; margin: 0; background: none; border-radius: 12px; padding: 2px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.fam-day.other { opacity: 0.35; }
+.fam-day.now { color: var(--warm); }
+.fam-day.sel { background: var(--accent); color: #fff; }
+.fam-day .dots { display: flex; gap: 3px; height: 6px; }
+.fam-day .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--warm); }
 .fam-day .dots i.u { background: var(--red); box-shadow: 0 0 0 1px #fff; }
+.fam-month { border: 0; background: none; color: var(--muted); font-size: 24px; padding: 4px 8px; }
+.fam-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fam-stats button { text-align: left; padding: 10px; display: flex; flex-direction: column; gap: 2px; color: var(--text); }
+.fam-fab { position: fixed; right: max(18px, calc((100vw - 520px) / 2 + 18px)); bottom: calc(82px + env(safe-area-inset-bottom)); width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 30px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); z-index: 15; }
+.fam-pad { height: 56px; flex: none; }
+.fam-menu { display: flex; justify-content: space-between; align-items: center; width: 100%; color: var(--text); font-weight: 800; }
+.sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 16px 0; background: var(--card-2); border-radius: 14px; padding: 4px; }
+.sub-tabs button { border: 0; background: none; padding: 8px 2px; border-radius: 11px; font-weight: 800; font-size: 14px; color: var(--muted); }
+.sub-tabs button.on { background: var(--card); color: var(--text); }
 .fam-ar { margin: 0; font-family: 'Geeza Pro', 'Amiri', serif; font-size: 26px; line-height: 2; text-align: right; font-weight: 400; }
 .fam-num { font-size: 40px; font-weight: 900; }
 .fam-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -28,7 +39,6 @@ select.input { appearance: auto; }
 
 /* Жүрек трекері */
 .hz { --hz-base: #f6d5db; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .hz { --hz-base: #3d1820; } }
 :root[data-theme='dark'] .hz { --hz-base: #3d1820; }
 .hz { width: 100%; height: auto; display: block; font-family: inherit; }
 .hz-dots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }

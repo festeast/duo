@@ -5,17 +5,17 @@ export const t = {
   appName: 'Бірге',
 
   // Отбасы планнері
-  tabFamily: 'Отбасы',
+  navCalendar: 'Күнтізбе',
+  navHeart: 'Жүрек',
+  navDua: 'Дұға',
+  navMore: 'Тағы',
   fam: {
     saveFailed: 'Сақталмады. Интернетті тексеріп, қайталап көр',
     nodb: 'Планнердің базасы әлі қосылмаған: Supabase-те 20261127000000_family_planner.sql файлын іске қос.',
     offline: 'Интернет жоқ — соңғы сақталған көшірме көрсетіліп тұр',
-    home: 'Басты',
-    calendar: 'Күнтізбе',
-    tracker: 'Трекер',
-    dua: 'Дұға',
     shop: 'Сатып алу',
-    bdays: 'Туған күн',
+    bdays: 'Туған күндер',
+    members: 'Отбасы мүшелері',
   },
   tagline: 'Түрік тілін бірге үйренейік!',
 
@@ -254,7 +254,7 @@ export const t = {
   dictTitle: 'Диктант',
   dictHint: 'Тыңда да, сөйлемді толық жаз. Тасбақа — баяу қайталау.',
   theme: 'Тақырып',
-  themes: { auto: 'Авто', light: 'Күндізгі', dark: 'Түнгі' } as Record<string, string>,
+  themes: { auto: 'Авто 20–06', light: 'Күндізгі', dark: 'Түнгі' } as Record<string, string>,
   quizStart: 'Оқып шықтым — сұрақтарға жауап беру',
   quizAgain: 'Сұрақтарды қайта шешу',
   quizTitle: 'Мәтінді түсіндің бе?',

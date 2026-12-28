@@ -14,4 +14,6 @@ createRoot(document.getElementById('root')!).render(
 )
 
 applyTheme()
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme())
+// Сағат 20:00 мен 06:00-де қосымша ашық тұрса да өзі ауысады
+window.setInterval(() => applyTheme(), 30_000)
+document.addEventListener('visibilitychange', () => applyTheme())
