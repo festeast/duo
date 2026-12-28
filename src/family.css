@@ -25,11 +25,6 @@
 .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 16px 0; background: var(--card-2); border-radius: 14px; padding: 4px; }
 .sub-tabs button { border: 0; background: none; padding: 8px 2px; border-radius: 11px; font-weight: 800; font-size: 14px; color: var(--muted); }
 .sub-tabs button.on { background: var(--card); color: var(--text); }
-.fam-ar { margin: 0; font-family: 'Geeza Pro', 'Amiri', serif; font-size: 26px; line-height: 2; text-align: right; font-weight: 400; }
-.fam-num { font-size: 40px; font-weight: 900; }
-.fam-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.fam-chip { display: inline-flex; align-items: center; gap: 2px; background: var(--card-2); border-radius: 99px; padding: 2px 2px 2px 12px; font-weight: 800; }
-.fam-chip button { border: 0; background: none; width: 34px; height: 34px; display: grid; place-items: center; color: var(--muted); }
 select.input { appearance: auto; }
 
 /* Жүрек трекері */
@@ -64,7 +59,3 @@ select.input { appearance: auto; }
 .hz .lbl{font-size:13px;font-weight:600;fill:#fff;paint-order:stroke;stroke:#5a0a1a;stroke-width:3.5px;stroke-linejoin:round}
 
 /* Жеңіл экран: бос орын көбірек, бір бетте бір негізгі нәрсе */
-.fam-prayers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.fam-prayers button { border: 0; background: var(--card); border-radius: 14px; padding: 10px 2px; font-size: 12px; font-weight: 800; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.fam-prayers button.done { background: var(--accent); color: #fff; }
-.fam-dua { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); margin-top: 12px; }

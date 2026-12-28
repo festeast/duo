@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, CalendarDays, Ellipsis, Heart, Moon } from './components/Icon'
+import { BookOpen, CalendarDays, Ellipsis, Heart } from './components/Icon'
 import { Header } from './components/Header'
 import { InviteBanner } from './components/InviteBanner'
 import { t } from './i18n/kk'
@@ -40,7 +40,6 @@ type Screen =
 const NAV: [Tab, typeof CalendarDays, string, Tab[]][] = [
   ['calendar', CalendarDays, t.navCalendar, ['calendar']],
   ['heart', Heart, t.navHeart, ['heart']],
-  ['dua', Moon, t.navDua, ['dua']],
   ['learn', BookOpen, t.appName, ['learn', 'read', 'together', 'shop']],
   ['more', Ellipsis, t.navMore, ['more', 'me']],
 ]
@@ -50,7 +49,7 @@ const BIRGE: [Tab, string][] = [
   ['together', t.tabTogether],
   ['shop', t.tabShop],
 ]
-const isFamily = (tab: Tab): tab is FamilyView => tab === 'calendar' || tab === 'heart' || tab === 'dua' || tab === 'more'
+const isFamily = (tab: Tab): tab is FamilyView => tab === 'calendar' || tab === 'heart' || tab === 'more'
 
 export default function App() {
   const ready = useStore((s) => s.ready)

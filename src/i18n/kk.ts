@@ -7,7 +7,6 @@ export const t = {
   // Отбасы планнері
   navCalendar: 'Күнтізбе',
   navHeart: 'Жүрек',
-  navDua: 'Дұға',
   navMore: 'Тағы',
   fam: {
     saveFailed: 'Сақталмады. Интернетті тексеріп, қайталап көр',

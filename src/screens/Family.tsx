@@ -1,16 +1,15 @@
-// Отбасы планнері: күнтізбе (басты бет), жүрек трекері, дұға, «Тағы» бөлімі
+// Отбасы планнері: күнтізбе (басты бет), жүрек трекері, «Тағы» бөлімі
 import { useState, type FormEvent } from 'react'
 import { HeartTracker } from '../components/HeartTracker'
 import { Cat } from '../components/Cat'
-import { Cake, Check, Moon, X } from '../components/Icon'
-import { AFTER_SALAH, NAME_GROUPS, PRAYERS, TASBIH } from '../data/dua'
+import { Cake, Check, X } from '../components/Icon'
 import { t } from '../i18n/kk'
 import { sfx } from '../lib/sound'
 import { useStore, type Friend } from '../lib/store'
 import { MONTHS, WD_SHORT, addD, dayLabel, fmt, newKey, occurs, parse, today, useFamily, type EventData, type FamilyData, type Member, type Row } from '../lib/family'
 import '../family.css'
 
-export type FamilyView = 'calendar' | 'heart' | 'dua' | 'more'
+export type FamilyView = 'calendar' | 'heart' | 'more'
 type More = 'menu' | 'shop' | 'bdays' | 'members'
 
 type Item = { row: Row; ds: string; bday: boolean; done: boolean; urgent: boolean; time: string; title: string; sub: string }
@@ -81,7 +80,6 @@ export function Family({ view, go }: { view: FamilyView; go: (tab: FamilyView | 
         <CalendarHome rows={rows} card={card} friends={linked} onAdd={(date) => setEditing({ date })} go={go} openMembers={() => { setMore('members'); go('more') }} />
       )}
       {view === 'heart' && <HeartTracker me={me.id} members={members} rows={rows} fam={fam} />}
-      {view === 'dua' && <Dua me={me.id} rows={rows} fam={fam} />}
       {view === 'more' && more === 'menu' && (
         <>
           <h1>{t.navMore}</h1>
@@ -270,93 +268,6 @@ function EventSheet({ editing, me, members, fam, onClose }: { editing: Editing; 
         <button type="button" className="link-btn" onClick={onClose}>Жабу</button>
       </form>
     </div>
-  )
-}
-
-function Dua({ me, rows, fam }: { me: string; rows: Row[]; fam: FamilyData }) {
-  const [tab, setTab] = useState<'zikr' | 'names'>('zikr')
-  const [count, setCount] = useState(0)
-  const marks: Record<string, boolean> = rows.find((r) => r.owner === me && r.kind === 'pray' && r.key === today())?.data ?? {}
-  const names = rows.filter((r) => r.kind === 'name')
-  const step = Math.floor(count / 33)
-
-  return (
-    <>
-      <div className="fam-prayers">
-        {PRAYERS.map(([k, label]) => (
-          <button key={k} className={marks[k] ? 'done' : ''} aria-pressed={!!marks[k]} onClick={() => { sfx.click(); void fam.save(me, 'pray', today(), { ...marks, [k]: !marks[k] }) }}>
-            {marks[k] ? <Check size={18} /> : <Moon size={18} />}
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="seg">
-        <button className={tab === 'zikr' ? 'on' : ''} onClick={() => setTab('zikr')}>Зікір</button>
-        <button className={tab === 'names' ? 'on' : ''} onClick={() => setTab('names')}>Есімдермен дұға</button>
-      </div>
-
-      {tab === 'zikr' && (
-        <>
-          <div className="card col center">
-            <b>{step >= 3 ? 'Тәспі аяқталды. Қабыл болсын!' : TASBIH[step]}</b>
-            <span className="fam-num">{step >= 3 ? '99 / 99' : `${count % 33} / 33`}</span>
-            <button className="btn wide" disabled={step >= 3} onClick={() => { sfx.click(); setCount(count + 1) }}>Санау</button>
-            <button className="link-btn" onClick={() => setCount(0)}>Басынан бастау</button>
-          </div>
-          <details className="card">
-            <summary><b>Сәлемнен кейінгі дұғалар</b></summary>
-            {AFTER_SALAH.map((d) => (
-              <div key={d.tr} className="fam-dua">
-                {d.ar && <p className="fam-ar" lang="ar" dir="rtl">{d.ar}</p>}
-                <b>{d.tr}</b>
-                {d.kz && <span className="muted small">{d.kz}</span>}
-              </div>
-            ))}
-          </details>
-        </>
-      )}
-
-      {tab === 'names' && (
-        <>
-          {NAME_GROUPS.map((g) => {
-            const list = names.filter((r) => r.data.group === g.id)
-            return (
-              <details key={g.id} className="card">
-                <summary><b>{g.title}</b> <span className="muted small">{list.length || ''}</span></summary>
-                <div className="fam-dua">
-                  <p className="fam-ar" lang="ar" dir="rtl">{g.ar}</p>
-                  <b>{g.tr}</b>
-                  <span className="muted small">{g.kz}</span>
-                </div>
-                <div className="fam-chips">
-                  {list.map((r) => (
-                    <span key={r.owner + r.key} className="fam-chip">
-                      {r.data.name}
-                      <button aria-label={`${r.data.name} есімін өшіру`} onClick={() => void fam.remove(r)}><X size={16} /></button>
-                    </span>
-                  ))}
-                </div>
-                <form
-                  className="row"
-                  style={{ marginTop: 10 }}
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    const input = e.currentTarget.elements.namedItem('name') as HTMLInputElement
-                    if (!input.value.trim()) return
-                    sfx.coin()
-                    void fam.save(me, 'name', newKey(), { name: input.value.trim(), group: g.id })
-                    input.value = ''
-                  }}
-                >
-                  <input className="input" name="name" placeholder="Есімі" aria-label={`${g.title}: есімі`} maxLength={40} />
-                  <button className="btn small">Қосу</button>
-                </form>
-              </details>
-            )
-          })}
-        </>
-      )}
-    </>
   )
 }
 
