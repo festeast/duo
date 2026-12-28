@@ -59,3 +59,16 @@ select.input { appearance: auto; }
 .hz .lbl{font-size:13px;font-weight:600;fill:#fff;paint-order:stroke;stroke:#5a0a1a;stroke-width:3.5px;stroke-linejoin:round}
 
 /* Жеңіл экран: бос орын көбірек, бір бетте бір негізгі нәрсе */
+
+/* Үй блоктары */
+.home-block { display: flex; flex-direction: column; gap: 10px; padding: 18px 16px; text-align: left; color: var(--text); width: 100%; }
+.home-head { display: flex; align-items: center; gap: 10px; color: var(--accent); }
+.home-head.warm { color: var(--warm); }
+:root[data-theme='dark'] .home-head { color: var(--warm); }
+.home-head b { color: var(--text); }
+.home-head > :last-child { margin-left: auto; }
+.home-line { display: flex; justify-content: space-between; gap: 10px; }
+.home-big { font-size: 24px; }
+.home-bar { height: 8px; border-radius: 99px; background: var(--card-2); overflow: hidden; }
+.home-bar i { display: block; height: 100%; background: var(--accent); }
+.home-bar.warm i { background: var(--warm); }

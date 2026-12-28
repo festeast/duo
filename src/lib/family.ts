@@ -4,7 +4,7 @@ import { supabase } from './supabase'
 import { toast } from './store'
 import { t } from '../i18n/kk'
 
-export type Kind = 'event' | 'shop' | 'bday' | 'name' | 'pray' | 'log' | 'daily' | 'goals' | 'cfg'
+export type Kind = 'event' | 'shop' | 'bday' | 'name' | 'pray' | 'log' | 'daily' | 'goals' | 'cfg' | 'menu' | 'budget' | 'expense' | 'goal'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Row = { owner: string; kind: Kind; key: string; data: any; updated_at: string }
 export type Pick = { user_id: string; member_id: string }
@@ -72,8 +72,9 @@ export function useFamily(uid: string) {
   }, [uid, load])
 
   // Алдымен экранда өзгереді, сервер қабылдамаса — қайта жүктеледі
-  const failed = useCallback(() => {
-    toast(t.fam.saveFailed)
+  const failed = useCallback((code?: string) => {
+    // 23514 — базада жаңа бөлімдер әлі қосылмаған
+    toast(code === '23514' ? t.fam.needSql : t.fam.saveFailed)
     void load()
   }, [load])
 
@@ -83,7 +84,7 @@ export function useFamily(uid: string) {
       const row: Row = { owner, kind, key, data, updated_at: new Date().toISOString() }
       setCache((c) => ({ ...c, rows: [...c.rows.filter((r) => !same(r, row)), row] }))
       const { error } = await supabase.from('planner_items').upsert(row, { onConflict: 'owner,kind,key' })
-      if (error) failed()
+      if (error) failed(error.code)
     },
     [failed],
   )

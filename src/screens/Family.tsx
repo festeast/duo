@@ -1,6 +1,7 @@
 // Отбасы планнері: күнтізбе (басты бет), жүрек трекері, «Тағы» бөлімі
 import { useState, type FormEvent } from 'react'
 import { HeartTracker } from '../components/HeartTracker'
+import { HomeBlocks } from '../components/HomeBlocks'
 import { Cat } from '../components/Cat'
 import { Cake, Check, X } from '../components/Icon'
 import { t } from '../i18n/kk'
@@ -9,7 +10,7 @@ import { useStore, type Friend } from '../lib/store'
 import { MONTHS, WD_SHORT, addD, dayLabel, fmt, newKey, occurs, parse, today, useFamily, type EventData, type FamilyData, type Member, type Row } from '../lib/family'
 import '../family.css'
 
-export type FamilyView = 'calendar' | 'heart' | 'more'
+export type FamilyView = 'calendar' | 'heart' | 'home' | 'more'
 type More = 'menu' | 'shop' | 'bdays' | 'members'
 
 type Item = { row: Row; ds: string; bday: boolean; done: boolean; urgent: boolean; time: string; title: string; sub: string }
@@ -80,6 +81,7 @@ export function Family({ view, go }: { view: FamilyView; go: (tab: FamilyView | 
         <CalendarHome rows={rows} card={card} friends={linked} onAdd={(date) => setEditing({ date })} go={go} openMembers={() => { setMore('members'); go('more') }} />
       )}
       {view === 'heart' && <HeartTracker me={me.id} members={members} rows={rows} fam={fam} />}
+      {view === 'home' && <HomeBlocks me={me.id} rows={rows} fam={fam} />}
       {view === 'more' && more === 'menu' && (
         <>
           <h1>{t.navMore}</h1>

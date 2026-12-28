@@ -12,6 +12,8 @@ export {
   CircleHelp,
   Clapperboard,
   Ear,
+  Utensils,
+  Wallet,
   Ellipsis,
   Gift,
   Heart,

@@ -44,7 +44,7 @@ export function HeartTracker({ me, members, rows, fam }: { me: string; members: 
   const get = (owner: string, kind: Row['kind'], key: string) => rows.find((r) => r.owner === owner && r.kind === kind && r.key === key)?.data
 
   // Мерзім отбасына ортақ: соңғы өзгертілгені алынады
-  const cfg = rows.filter((r) => r.kind === 'cfg').sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0]?.data ?? DEF_CFG
+  const cfg = rows.filter((r) => r.kind === 'cfg' && r.key === 'main').sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0]?.data ?? DEF_CFG
   const start = parse(cfg.start)
   const weeks: number = cfg.weeks
   const nowWeek = Math.max(0, Math.min(weeks - 1, Math.floor(Math.round((parse(today()).getTime() - start.getTime()) / 864e5) / 7)))
