@@ -72,3 +72,7 @@ select.input { appearance: auto; }
 .home-bar { height: 8px; border-radius: 99px; background: var(--card-2); overflow: hidden; }
 .home-bar i { display: block; height: 100%; background: var(--accent); }
 .home-bar.warm i { background: var(--warm); }
+
+.home-grip { border: 0; background: none; color: var(--muted); padding: 8px; touch-action: none; cursor: grab; }
+.home-arrange.drag { border-color: var(--accent); background: var(--accent-soft); }
+.home-arrange.off b { color: var(--muted); }

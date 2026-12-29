@@ -1,12 +1,41 @@
 // «Үй» бөлімі: үш үлкен блок — ас мәзірі, бюджет, мақсат. Басқанда іші ашылады.
-import { useState, type FormEvent } from 'react'
-import { Target, Utensils, Wallet, X } from './Icon'
+import { Fragment, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { CalendarDays, Check, Grip, Target, Utensils, Wallet, X } from './Icon'
 import { sfx } from '../lib/sound'
 import { toast } from '../lib/store'
-import { MONTHS, addD, dayLabel, fmt, newKey, parse, today, type FamilyData, type Row } from '../lib/family'
+import { MONTHS, addD, dayLabel, fmt, newKey, occurs, parse, today, toggleDone, type EventData, type FamilyData, type Row } from '../lib/family'
 
 type Props = { me: string; rows: Row[]; fam: FamilyData }
-type Block = 'menu' | 'budget' | 'goal'
+type Block = 'menu' | 'budget' | 'bills' | 'goal'
+const NAMES: Record<Block, string> = { menu: 'Ас мәзірі', budget: 'Бюджет', bills: 'Төлемдер', goal: 'Мақсат' }
+type Layout = { order: Block[]; hidden: Block[] }
+const LAYOUT_KEY = 'duo-home-layout'
+
+/** Блоктардың реті мен жасырылғандары — әр телефонда өзінікі */
+function readLayout(): Layout {
+  const all = Object.keys(NAMES) as Block[]
+  try {
+    const v = JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? '') as Layout
+    const order = v.order.filter((b) => all.includes(b))
+    return { order: [...order, ...all.filter((b) => !order.includes(b))], hidden: v.hidden.filter((b) => all.includes(b)) }
+  } catch {
+    return { order: all, hidden: [] }
+  }
+}
+
+/** Төлемдер және олардың осы айдағы (болмаса келесі) күні */
+function billsOf(rows: Row[]) {
+  const first = `${today().slice(0, 7)}-01`
+  return rows
+    .filter((r) => r.kind === 'event' && r.data.sum)
+    .map((row) => {
+      const e = row.data as EventData
+      let ds = e.date > first ? e.date : first
+      for (let n = 0; n < 62 && !occurs(e.date, e.repeat, ds); n++) ds = fmt(addD(parse(ds), 1))
+      return { row, e, ds, paid: !!e.done?.[ds], late: !e.done?.[ds] && ds < today() }
+    })
+    .sort((a, b) => Number(a.paid) - Number(b.paid) || a.ds.localeCompare(b.ds))
+}
 
 const money = (n: number) => `${Math.round(n).toLocaleString('ru-RU')} ₸`
 const latest = (rows: Row[], kind: Row['kind'], key: string) =>
@@ -37,6 +66,16 @@ function useData(rows: Row[]) {
 
 export function HomeBlocks({ me, rows, fam }: Props) {
   const [open, setOpen] = useState<Block | null>(null)
+  const [edit, setEdit] = useState(false)
+  const [layout, setLayout] = useState(readLayout)
+  const changeLayout = (l: Layout) => {
+    setLayout(l)
+    try {
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify(l))
+    } catch {
+      /* бос */
+    }
+  }
   const { month, dish, limit, spent, goals } = useData(rows)
   const tomorrow = fmt(addD(parse(today()), 1))
   const goal = goals[0]
@@ -52,18 +91,21 @@ export function HomeBlocks({ me, rows, fam }: Props) {
         <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => go(null)}>‹ Үй</button>
         {open === 'menu' && <Menu me={me} rows={rows} fam={fam} />}
         {open === 'budget' && <Budget me={me} rows={rows} fam={fam} />}
+        {open === 'bills' && <Bills me={me} rows={rows} fam={fam} />}
         {open === 'goal' && <Goals me={me} rows={rows} fam={fam} />}
       </>
     )
 
-  return (
-    <>
-      <h1>Үй</h1>
+  const due = billsOf(rows).filter((x) => !x.paid)
+  const blocks: Record<Block, ReactNode> = {
+    menu: (
       <button className="card home-block" onClick={() => go('menu')}>
         <span className="home-head"><Utensils size={24} /> <b>Ас мәзірі</b> <span className="muted small">Апта</span></span>
         <span className="home-line"><span className="muted">Бүгін</span><b>{dish(today()) || '—'}</b></span>
         <span className="home-line"><span className="muted">Ертең</span><b>{dish(tomorrow) || '—'}</b></span>
       </button>
+    ),
+    budget: (
       <button className="card home-block" onClick={() => go('budget')}>
         <span className="home-head warm"><Wallet size={24} /> <b>Бюджет</b> <span className="muted small">{monthName}</span></span>
         {limit ? (
@@ -76,6 +118,20 @@ export function HomeBlocks({ me, rows, fam }: Props) {
           <span className="muted">Айлық соманы қой</span>
         )}
       </button>
+    ),
+    bills: (
+      <button className="card home-block" onClick={() => go('bills')}>
+        <span className="home-head"><CalendarDays size={24} /> <b>Төлемдер</b> <span className="muted small">{due.length ? `${due.length} төленбеген` : ''}</span></span>
+        {due.slice(0, 2).map((x) => (
+          <span key={x.row.owner + x.row.key} className="home-line">
+            <span className={x.late ? 'error' : 'muted'}>{x.e.title} · {dayLabel(x.ds).split(',')[0]}</span>
+            <b>{money(x.e.sum!)}</b>
+          </span>
+        ))}
+        {!due.length && <span className="muted">Төленбеген төлем жоқ</span>}
+      </button>
+    ),
+    goal: (
       <button className="card home-block" onClick={() => go('goal')}>
         <span className="home-head">
           <Target size={24} /> <b>{goal?.data.title ?? 'Мақсат'}</b>
@@ -90,6 +146,133 @@ export function HomeBlocks({ me, rows, fam }: Props) {
           <span className="muted">Ортақ мақсат қос</span>
         )}
       </button>
+    ),
+  }
+  const visible = layout.order.filter((b) => !layout.hidden.includes(b))
+
+  return (
+    <>
+      <div className="row">
+        <h1 style={{ flex: 1 }}>Үй</h1>
+        <button className="link-btn" onClick={() => { sfx.click(); setEdit(!edit) }}>{edit ? 'Дайын' : 'Реттеу'}</button>
+      </div>
+      {edit ? (
+        <Arrange layout={layout} onChange={changeLayout} />
+      ) : (
+        visible.map((b) => <Fragment key={b}>{blocks[b]}</Fragment>)
+      )}
+    </>
+  )
+}
+
+function Arrange({ layout, onChange }: { layout: Layout; onChange: (l: Layout) => void }) {
+  const [drag, setDrag] = useState<Block | null>(null)
+  const latestLayout = useRef(layout)
+  latestLayout.current = layout
+
+  const moveTo = (b: Block, index: number) => {
+    const { order, hidden } = latestLayout.current
+    if (index < 0 || index >= order.length || order[index] === b) return
+    const next = order.filter((x) => x !== b)
+    next.splice(index, 0, b)
+    latestLayout.current = { order: next, hidden }
+    onChange(latestLayout.current)
+  }
+  const start = (b: Block) => {
+    setDrag(b)
+    const move = (e: PointerEvent) => {
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-block]')?.dataset.block as Block | undefined
+      if (over) moveTo(b, latestLayout.current.order.indexOf(over))
+    }
+    const stop = () => {
+      setDrag(null)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', stop)
+      window.removeEventListener('pointercancel', stop)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', stop)
+    window.addEventListener('pointercancel', stop)
+  }
+
+  return (
+    <>
+      <p className="muted small" style={{ margin: 0 }}>Сол жақтағы белгіден ұстап сүйре.</p>
+      {layout.order.map((b, i) => {
+        const hidden = layout.hidden.includes(b)
+        return (
+          <div key={b} data-block={b} className={`card row home-arrange${drag === b ? ' drag' : ''}${hidden ? ' off' : ''}`}>
+            <button
+              className="home-grip"
+              aria-label={`${NAMES[b]}: орнын ауыстыру`}
+              onPointerDown={() => start(b)}
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+                e.preventDefault()
+                moveTo(b, i + (e.key === 'ArrowUp' ? -1 : 1))
+              }}
+            >
+              <Grip size={22} />
+            </button>
+            <b style={{ flex: 1 }}>{NAMES[b]}</b>
+            <button className="btn small ghost" onClick={() => onChange({ ...layout, hidden: hidden ? layout.hidden.filter((x) => x !== b) : [...layout.hidden, b] })}>
+              {hidden ? 'Көрсету' : 'Жасыру'}
+            </button>
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
+function Bills({ me, rows, fam }: Props) {
+  const bills = billsOf(rows)
+  const [sure, setSure] = useState('')
+  return (
+    <>
+      <h3>Қайталанатын төлемдер</h3>
+      <p className="muted small" style={{ margin: 0 }}>Төленді деп белгілесең, бюджетке шығын болып қосылады.</p>
+      {bills.map(({ row, e, ds, paid, late }) => {
+        const id = row.owner + row.key
+        return (
+          <div key={id} className={`card fam-ev${paid ? ' done' : ''}`}>
+            <button className="fam-check" aria-pressed={paid} aria-label={`${e.title} төленді`} onClick={() => { sfx.click(); toggleDone(fam, me, row, ds) }}>
+              <Check size={18} />
+            </button>
+            <span className="fam-ev-text">
+              <b>{e.title}</b>
+              <span className={`small ${late ? 'error' : 'muted'}`}>{dayLabel(ds).split(',')[0]}{late ? ' · мерзімі өтті' : ''} · {money(e.sum!)}</span>
+            </span>
+            <button className="btn small ghost" onClick={() => (sure === id ? void fam.remove(row) : setSure(id))}>{sure === id ? 'Иә, өшіру' : 'Өшіру'}</button>
+          </div>
+        )
+      })}
+      <details className="card" open={bills.length === 0}>
+        <summary><b>Жаңа төлем</b></summary>
+        <form
+          className="col"
+          style={{ marginTop: 12 }}
+          onSubmit={onSubmit((f) => {
+            const title = str(f, 'title')
+            const sum = num(f, 'sum')
+            const date = str(f, 'date')
+            const repeat = str(f, 'repeat') as EventData['repeat']
+            if (!title || !(sum > 0) || !date) return false
+            void fam.save(me, 'event', newKey(), { title, sum, date, repeat, time: '', who: 'Бәріміз', note: '', urgent: false, done: {} })
+            return true
+          })}
+        >
+          <input className="input" name="title" maxLength={40} placeholder="Мысалы: пәтерақы" aria-label="Төлем атауы" />
+          <input className="input" name="sum" inputMode="numeric" placeholder="Сома, ₸" aria-label="Төлем сомасы" />
+          <label className="field">Бірінші төлем күні<input className="input" type="date" name="date" defaultValue={today()} /></label>
+          <select className="input" name="repeat" aria-label="Қайталану" defaultValue="m">
+            <option value="m">Ай сайын</option>
+            <option value="w">Апта сайын</option>
+            <option value="y">Жыл сайын</option>
+          </select>
+          <button className="btn wide">Қосу</button>
+        </form>
+      </details>
     </>
   )
 }

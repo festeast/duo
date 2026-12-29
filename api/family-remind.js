@@ -25,7 +25,11 @@ export function digest(rows, name, today) {
     .sort((a, b) => Number(b.data.urgent) - Number(a.data.urgent) || (a.data.time || '99').localeCompare(b.data.time || '99'))
   const lines = events.slice(0, 3).map((r) => [r.data.urgent ? 'Шұғыл:' : '', r.data.time, r.data.title].filter(Boolean).join(' '))
   if (events.length > 3) lines.push(`тағы ${events.length - 3} іс`)
-  for (const [ds, label] of [[today, 'Бүгін'], [nextDay(today), 'Ертең']])
+  // Ертеңгі төлемдер алдын ала еске салынады
+  const tmr = nextDay(today)
+  for (const r of rows)
+    if (r.kind === 'event' && r.data.sum && occurs(r.data.date, r.data.repeat, tmr) && !r.data.done?.[tmr]) lines.push(`Ертең төлем: ${r.data.title}`)
+  for (const [ds, label] of [[today, 'Бүгін'], [tmr, 'Ертең']])
     for (const r of rows) if (r.kind === 'bday' && occurs(r.data.date, 'y', ds)) lines.push(`${label} ${r.data.name} туған күні`)
   return lines.length ? lines.join('\n') : null
 }

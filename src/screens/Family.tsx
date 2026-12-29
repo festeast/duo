@@ -7,7 +7,7 @@ import { Cake, Check, X } from '../components/Icon'
 import { t } from '../i18n/kk'
 import { sfx } from '../lib/sound'
 import { useStore, type Friend } from '../lib/store'
-import { MONTHS, WD_SHORT, addD, dayLabel, fmt, newKey, occurs, parse, today, useFamily, type EventData, type FamilyData, type Member, type Row } from '../lib/family'
+import { MONTHS, WD_SHORT, addD, dayLabel, fmt, newKey, occurs, parse, today, toggleDone, useFamily, type EventData, type FamilyData, type Member, type Row } from '../lib/family'
 import '../family.css'
 
 export type FamilyView = 'calendar' | 'heart' | 'home' | 'more'
@@ -21,7 +21,7 @@ function itemsOn(rows: Row[], ds: string): Item[] {
     if (row.kind === 'event') {
       const e = row.data as EventData
       if (!occurs(e.date, e.repeat, ds)) continue
-      list.push({ row, ds, bday: false, done: !!e.done?.[ds], urgent: e.urgent, time: e.time, title: e.title, sub: [e.who, e.urgent ? 'Шұғыл' : '', e.note].filter(Boolean).join(' · ') })
+      list.push({ row, ds, bday: false, done: !!e.done?.[ds], urgent: e.urgent, time: e.time, title: e.title, sub: [e.sum ? `${e.sum.toLocaleString('ru-RU')} ₸` : '', e.who, e.urgent ? 'Шұғыл' : '', e.note].filter(Boolean).join(' · ') })
     } else if (row.kind === 'bday' && occurs(row.data.date, 'y', ds)) {
       const age = parse(ds).getFullYear() - parse(row.data.date).getFullYear()
       list.push({ row, ds, bday: true, done: false, urgent: false, time: '', title: row.data.name, sub: age > 0 ? `${age} жасқа толады` : 'Туған күн' })
@@ -48,10 +48,7 @@ export function Family({ view, go }: { view: FamilyView; go: (tab: FamilyView | 
 
   const toggle = (i: Item) => {
     sfx.click()
-    const done = { ...i.row.data.done }
-    if (done[i.ds]) delete done[i.ds]
-    else done[i.ds] = true
-    void fam.save(i.row.owner, 'event', i.row.key, { ...i.row.data, done })
+    toggleDone(fam, me.id, i.row, i.ds)
   }
   const card = (i: Item, showDate = false) => (
     <div key={`${i.row.owner}${i.row.key}${i.ds}`} className={`card fam-ev${i.urgent ? ' urgent' : ''}${i.done ? ' done' : ''}`}>
@@ -134,7 +131,7 @@ function CalendarHome({ rows, card, friends, onAdd, go, openMembers }: HomeProps
     const e = row.data as EventData
     if (!e.repeat && e.date < today() && !e.done?.[e.date]) late.push(...itemsOn([row], e.date))
     // Қайталанатын шұғыл істер: соңғы 14 күн
-    if (e.repeat && e.urgent) for (let n = 14; n > 0; n--) late.push(...itemsOn([row], fmt(addD(base, -n))).filter((i) => !i.done))
+    if (e.repeat && (e.urgent || e.sum)) for (let n = 14; n > 0; n--) late.push(...itemsOn([row], fmt(addD(base, -n))).filter((i) => !i.done))
   }
   const urgent: Item[] = []
   const bdays: Item[] = []

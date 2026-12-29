@@ -143,6 +143,7 @@ export type EventData = {
   note: string
   urgent: boolean
   done: Record<string, boolean>
+  sum?: number // қайталанатын төлем болса — сомасы
 }
 
 export function occurs(date: string, repeat: Repeat, ds: string) {
@@ -155,4 +156,18 @@ export function occurs(date: string, repeat: Repeat, ds: string) {
   const day = Math.min(a.getDate(), new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate())
   if (repeat === 'm') return b.getDate() === day
   return a.getMonth() === b.getMonth() && b.getDate() === day
+}
+
+/** «Орындалды» белгісі. Төлем болса — бюджетке шығын болып қосылады (белгіні алса — өшеді) */
+export function toggleDone(fam: FamilyData, me: string, row: Row, ds: string) {
+  const e = row.data as EventData
+  const done = { ...e.done }
+  const paid = !done[ds]
+  if (paid) done[ds] = true
+  else delete done[ds]
+  void fam.save(row.owner, 'event', row.key, { ...e, done })
+  if (!e.sum) return
+  const key = `bill-${row.key}-${ds}`
+  if (paid) void fam.save(me, 'expense', key, { title: e.title, sum: e.sum, date: today() })
+  else fam.rows.filter((r) => r.kind === 'expense' && r.key === key).forEach((r) => void fam.remove(r))
 }
