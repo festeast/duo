@@ -25,6 +25,8 @@ export function digest(rows, name, today) {
     .sort((a, b) => Number(b.data.urgent) - Number(a.data.urgent) || (a.data.time || '99').localeCompare(b.data.time || '99'))
   const lines = events.slice(0, 3).map((r) => [r.data.urgent ? 'Шұғыл:' : '', r.data.time, r.data.title].filter(Boolean).join(' '))
   if (events.length > 3) lines.push(`тағы ${events.length - 3} іс`)
+  const rush = rows.filter((r) => r.kind === 'shop' && r.data.urgent && !r.data.done).map((r) => r.data.name)
+  if (rush.length) lines.push(`Шұғыл алу керек: ${rush.join(', ')}`)
   // Ертеңгі төлемдер алдын ала еске салынады
   const tmr = nextDay(today)
   for (const r of rows)
@@ -58,7 +60,7 @@ export default async function handler(req, res) {
         const { data: ok } = await db.rpc('is_friend', { a: uid, b: member_id })
         if (ok) owners.push(member_id)
       }
-      const { data: rows, error: e2 } = await db.from('planner_items').select('kind, data').in('owner', owners).in('kind', ['event', 'bday'])
+      const { data: rows, error: e2 } = await db.from('planner_items').select('kind, data').in('owner', owners).in('kind', ['event', 'bday', 'shop'])
       if (e2) throw e2
       const body = digest(rows ?? [], me?.name, today)
       if (!body) continue

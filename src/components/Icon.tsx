@@ -16,6 +16,8 @@ export {
   Wallet,
   Ellipsis,
   Gift,
+  Clock,
+  Refrigerator,
   GripVertical as Grip,
   Heart,
   HeartHandshake,

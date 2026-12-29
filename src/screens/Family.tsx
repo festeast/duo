@@ -2,8 +2,9 @@
 import { useState, type FormEvent } from 'react'
 import { HeartTracker } from '../components/HeartTracker'
 import { HomeBlocks } from '../components/HomeBlocks'
+import { bought, toBuy, urgentFood } from '../lib/food'
 import { Cat } from '../components/Cat'
-import { Cake, Check, X } from '../components/Icon'
+import { Cake, Check, X, Clock } from '../components/Icon'
 import { t } from '../i18n/kk'
 import { sfx } from '../lib/sound'
 import { useStore, type Friend } from '../lib/store'
@@ -64,7 +65,7 @@ export function Family({ view, go }: { view: FamilyView; go: (tab: FamilyView | 
       )}
     </div>
   )
-  const need = rows.filter((r) => r.kind === 'shop' && !r.data.done).length
+  const need = toBuy(rows).filter((r) => !r.data.done).length
   const back = (
     <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setMore('menu')}>‹ {t.navMore}</button>
   )
@@ -75,7 +76,7 @@ export function Family({ view, go }: { view: FamilyView; go: (tab: FamilyView | 
       {fam.status === 'offline' && <div className="card offline-note">{t.fam.offline}</div>}
 
       {view === 'calendar' && (
-        <CalendarHome rows={rows} card={card} friends={linked} onAdd={(date) => setEditing({ date })} go={go} openMembers={() => { setMore('members'); go('more') }} />
+        <CalendarHome rows={rows} fam={fam} card={card} friends={linked} onAdd={(date) => setEditing({ date })} go={go} openMembers={() => { setMore('members'); go('more') }} />
       )}
       {view === 'heart' && <HeartTracker me={me.id} members={members} rows={rows} fam={fam} />}
       {view === 'home' && <HomeBlocks me={me.id} rows={rows} fam={fam} />}
@@ -107,6 +108,7 @@ type CardFn = (i: Item, showDate?: boolean) => React.ReactNode
 
 type HomeProps = {
   rows: Row[]
+  fam: FamilyData
   card: CardFn
   friends: Friend[]
   onAdd: (date: string) => void
@@ -114,7 +116,7 @@ type HomeProps = {
   openMembers: () => void
 }
 
-function CalendarHome({ rows, card, friends, onAdd, go, openMembers }: HomeProps) {
+function CalendarHome({ rows, fam, card, friends, onAdd, go, openMembers }: HomeProps) {
   const me = useStore((s) => s.profile)!
   const [all, setAll] = useState(false)
   const [sel, setSel] = useState(today())
@@ -159,6 +161,18 @@ function CalendarHome({ rows, card, friends, onAdd, go, openMembers }: HomeProps
           <button key={f.profile.id} className="fam-av" onClick={openMembers} aria-label={f.profile.name}><Cat look={f.profile.cat} size={36} /></button>
         ))}
       </div>
+
+      {urgentFood(rows).length > 0 && (
+        <section className="card col fam-rush">
+          <b className="ih"><Clock size={17} /> Шұғыл алу керек</b>
+          {urgentFood(rows).map((r) => (
+            <div key={r.owner + r.key} className="row">
+              <span style={{ flex: 1 }}>{r.data.name}</span>
+              <button className="btn small ghost" aria-label={`${r.data.name} алдым`} onClick={() => { sfx.coin(); bought(fam, r) }}>Алдым</button>
+            </div>
+          ))}
+        </section>
+      )}
 
       <div className="card fam-cal">
         {WD_SHORT.map((d) => <span key={d} className="muted tiny center">{d}</span>)}
@@ -272,8 +286,8 @@ function EventSheet({ editing, me, members, fam, onClose }: { editing: Editing; 
 
 function ShopList({ me, rows, fam }: { me: string; rows: Row[]; fam: FamilyData }) {
   const [name, setName] = useState('')
-  const list = rows.filter((r) => r.kind === 'shop').sort((a, b) => Number(a.data.done) - Number(b.data.done) || a.key.localeCompare(b.key))
-  const bought = list.filter((r) => r.data.done)
+  const list = toBuy(rows).sort((a, b) => Number(a.data.done) - Number(b.data.done) || a.key.localeCompare(b.key))
+  const done = list.filter((r) => r.data.done)
 
   return (
     <>
@@ -293,14 +307,14 @@ function ShopList({ me, rows, fam }: { me: string; rows: Row[]; fam: FamilyData 
       {list.length === 0 && <p className="muted">Тізім бос.</p>}
       {list.map((r) => (
         <div key={r.owner + r.key} className={`card fam-ev${r.data.done ? ' done' : ''}`}>
-          <button className="fam-check" aria-pressed={r.data.done} aria-label={`${r.data.name} алынды`} onClick={() => { sfx.click(); void fam.save(r.owner, 'shop', r.key, { ...r.data, done: !r.data.done }) }}>
+          <button className="fam-check" aria-pressed={r.data.done} aria-label={`${r.data.name} алынды`} onClick={() => { sfx.click(); if (r.data.done) void fam.save(r.owner, 'shop', r.key, { ...r.data, done: false }); else bought(fam, r) }}>
             <Check size={20} />
           </button>
           <span className="fam-ev-text"><b>{r.data.name}</b><span className="muted small">{r.data.qty}</span></span>
           <button className="icon-btn" aria-label={`${r.data.name} өшіру`} onClick={() => void fam.remove(r)}><X size={18} /></button>
         </div>
       ))}
-      {bought.length > 0 && <button className="btn ghost wide" onClick={() => bought.forEach((r) => void fam.remove(r))}>Алынғандарды өшіру</button>}
+      {done.length > 0 && <button className="btn ghost wide" onClick={() => done.forEach((r) => void fam.remove(r))}>Алынғандарды өшіру</button>}
     </>
   )
 }

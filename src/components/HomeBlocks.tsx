@@ -1,13 +1,17 @@
 // «Үй» бөлімі: үш үлкен блок — ас мәзірі, бюджет, мақсат. Басқанда іші ашылады.
-import { Fragment, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { CalendarDays, Check, Grip, Target, Utensils, Wallet, X } from './Icon'
+import { Fragment, Suspense, lazy, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { CalendarDays, Check, Grip, Refrigerator, Target, Utensils, Wallet, X } from './Icon'
 import { sfx } from '../lib/sound'
 import { toast } from '../lib/store'
 import { MONTHS, addD, dayLabel, fmt, newKey, occurs, parse, today, toggleDone, type EventData, type FamilyData, type Row } from '../lib/family'
+import { daysLeft, stocked } from '../lib/food'
+
+// three.js тек тоңазытқыш ашылғанда жүктеледі
+const Fridge = lazy(() => import('./Fridge'))
 
 type Props = { me: string; rows: Row[]; fam: FamilyData }
-type Block = 'menu' | 'budget' | 'bills' | 'goal'
-const NAMES: Record<Block, string> = { menu: 'Ас мәзірі', budget: 'Бюджет', bills: 'Төлемдер', goal: 'Мақсат' }
+type Block = 'menu' | 'budget' | 'bills' | 'goal' | 'fridge'
+const NAMES: Record<Block, string> = { menu: 'Ас мәзірі', budget: 'Бюджет', bills: 'Төлемдер', goal: 'Мақсат', fridge: 'Тоңазытқыш' }
 type Layout = { order: Block[]; hidden: Block[] }
 const LAYOUT_KEY = 'duo-home-layout'
 
@@ -93,11 +97,28 @@ export function HomeBlocks({ me, rows, fam }: Props) {
         {open === 'budget' && <Budget me={me} rows={rows} fam={fam} />}
         {open === 'bills' && <Bills me={me} rows={rows} fam={fam} />}
         {open === 'goal' && <Goals me={me} rows={rows} fam={fam} />}
+        {open === 'fridge' && (
+          <Suspense fallback={<p className="muted">Тоңазытқыш ашылып жатыр…</p>}>
+            <Fridge me={me} rows={rows} fam={fam} />
+          </Suspense>
+        )}
       </>
     )
 
   const due = billsOf(rows).filter((x) => !x.paid)
+  const food = stocked(rows)
+  const soon = food.filter((r) => daysLeft(r.data.fridge.date) <= 3)
   const blocks: Record<Block, ReactNode> = {
+    fridge: (
+      <button className="card home-block" onClick={() => go('fridge')}>
+        <span className="home-head"><Refrigerator size={24} /> <b>Тоңазытқыш</b> <span className="muted small">{food.length ? `${food.length} өнім` : ''}</span></span>
+        {soon.length ? (
+          <span className="home-line"><span className="error">Тезірек жеу керек</span><b>{soon.slice(0, 2).map((r) => r.data.name).join(', ')}{soon.length > 2 ? ' …' : ''}</b></span>
+        ) : (
+          <span className="muted">{food.length ? 'Мерзімі жақын өнім жоқ' : 'Өнімдерді сал'}</span>
+        )}
+      </button>
+    ),
     menu: (
       <button className="card home-block" onClick={() => go('menu')}>
         <span className="home-head"><Utensils size={24} /> <b>Ас мәзірі</b> <span className="muted small">Апта</span></span>

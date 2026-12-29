@@ -76,3 +76,5 @@ select.input { appearance: auto; }
 .home-grip { border: 0; background: none; color: var(--muted); padding: 8px; touch-action: none; cursor: grab; }
 .home-arrange.drag { border-color: var(--accent); background: var(--accent-soft); }
 .home-arrange.off b { color: var(--muted); }
+
+.fam-rush { border: 2px solid #ffc629; gap: 8px; }

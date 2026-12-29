@@ -1,0 +1,11 @@
+.fr-view { position: relative; }
+.fr-view canvas { display: block; width: 100%; height: 62vh; min-height: 380px; touch-action: none; cursor: grab; }
+.fr-float { position: absolute; transform: translate(-50%, -100%); display: flex; gap: 8px; }
+.fr-float[hidden] { display: none; }
+.fr-round { width: 40px; height: 40px; flex: none; padding: 0; border-radius: 50%; border: 0; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); cursor: pointer; }
+.fr-round.rush { background: #ffc629; color: #3a2a00; }
+.fr-round.rush[aria-pressed='true'] { outline: 3px solid var(--text); }
+.fr-round.gone { background: #b3261e; color: #fff; }
+.fr-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.fr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fr-tight { margin: 0; }
