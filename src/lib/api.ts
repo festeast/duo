@@ -610,6 +610,9 @@ async function handleSession(session: Session | null) {
     return
   }
   refreshPending(session.user.id)
+  // Телефонда сақталған дерек болса — бірден ашамыз, серверден жаңасы артынан келеді
+  const cached = loadSnapshot(session.user.id)
+  if (cached?.profile) setState({ ...cached, words: { ...cached.words, ...pendingWords(session.user.id) }, ready: true })
   if (navigator.onLine) {
     // Алдымен офлайнда жиналған өзгерістер, сосын жаңа деректер
     const uid = session.user.id
